@@ -20,7 +20,9 @@ import com.gma.lembrae.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
 @Composable
-fun Home() {
+fun Home(
+    onPlayAnimals: () -> Unit = {}
+) {
     val pagerState = rememberPagerState(pageCount = { 2 })
     val coroutineScope = rememberCoroutineScope()
 
@@ -43,9 +45,7 @@ fun Home() {
             ) { page ->
                 when (page) {
                     0 -> GamesScreen(
-                        onGameClick = {
-                            // TODO: Open the selected game in the memory-game screen.
-                        },
+                        onGameClick = onPlayAnimals,
                         onCreateGameClick = {
                             // TODO: Open the game editor.
                         }
