@@ -2,25 +2,30 @@ package com.gma.lembrae.ui.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContent
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.gma.lembrae.R
+import com.gma.lembrae.ui.games.GamesScreen
+import com.gma.lembrae.ui.settings.SettingsScreen
 import com.gma.lembrae.ui.theme.AppTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun Home() {
+    val pagerState = rememberPagerState(pageCount = { 2 })
+    val coroutineScope = rememberCoroutineScope()
+
     Box(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = Modifier.fillMaxSize()
     ) {
         Image(
             painter = painterResource(id = R.drawable.game_background),
@@ -29,20 +34,36 @@ fun Home() {
             modifier = Modifier.fillMaxSize()
         )
 
-        HomeHeader(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-        )
+        Column(modifier = Modifier.fillMaxSize()) {
+            HomeHeader(modifier = Modifier.align(Alignment.CenterHorizontally))
 
-        HomeFooter(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                /*.padding(
-                    bottom = WindowInsets.safeContent
-                        .asPaddingValues()
-                        .calculateBottomPadding()
-                )*/
-        )
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.weight(1f)
+            ) { page ->
+                when (page) {
+                    0 -> GamesScreen(
+                        onGameClick = {
+                            // TODO: Open the selected game in the memory-game screen.
+                        },
+                        onCreateGameClick = {
+                            // TODO: Open the game editor.
+                        }
+                    )
+
+                    1 -> SettingsScreen()
+                }
+            }
+
+            HomeFooter(
+                selectedPage = pagerState.currentPage,
+                onPageSelected = { page ->
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(page)
+                    }
+                }
+            )
+        }
     }
 }
 
