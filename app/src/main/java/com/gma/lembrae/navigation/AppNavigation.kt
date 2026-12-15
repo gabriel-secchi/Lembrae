@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,6 +27,7 @@ import com.gma.lembrae.data.games.GameStore
 import com.gma.lembrae.domain.game.SavedGame
 import com.gma.lembrae.ui.game.GameCardContent
 import com.gma.lembrae.ui.game.GameScreen
+import com.gma.lembrae.ui.gameEditor.GameEditorScreen
 import com.gma.lembrae.ui.home.Home
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,6 +37,7 @@ fun AppNavigation() {
     val navController = rememberNavController()
     val context = LocalContext.current
     val gameStore = remember(context) { GameStore(context.applicationContext) }
+    var gamesRefreshKey by remember { mutableIntStateOf(0) }
 
     NavHost(
         navController = navController,
@@ -42,11 +45,18 @@ fun AppNavigation() {
     ) {
         composable("home") {
             Home(
+                gamesRefreshKey = gamesRefreshKey,
                 onPlayAnimals = {
                     navController.navigate("game")
                 },
                 onPlaySavedGame = { gameId ->
                     navController.navigate("saved-game/$gameId")
+                },
+                onCreateGame = {
+                    navController.navigate("editor/new")
+                },
+                onEditSavedGame = { gameId ->
+                    navController.navigate("editor/$gameId")
                 }
             )
         }
@@ -67,6 +77,39 @@ fun AppNavigation() {
                 gameStore = gameStore,
                 gameId = requireNotNull(backStackEntry.arguments?.getString("gameId")),
                 onBack = { navController.popBackStack() }
+            )
+        }
+        composable("editor/new") {
+            GameEditorScreen(
+                gameStore = gameStore,
+                gameId = null,
+                onBack = { navController.popBackStack() },
+                onSaved = {
+                    gamesRefreshKey++
+                    navController.popBackStack()
+                },
+                onDeleted = {
+                    gamesRefreshKey++
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable(
+            route = "editor/{gameId}",
+            arguments = listOf(navArgument("gameId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            GameEditorScreen(
+                gameStore = gameStore,
+                gameId = requireNotNull(backStackEntry.arguments?.getString("gameId")),
+                onBack = { navController.popBackStack() },
+                onSaved = {
+                    gamesRefreshKey++
+                    navController.popBackStack()
+                },
+                onDeleted = {
+                    gamesRefreshKey++
+                    navController.popBackStack()
+                }
             )
         }
     }

@@ -31,8 +31,11 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun Home(
+    gamesRefreshKey: Int = 0,
     onPlayAnimals: () -> Unit = {},
-    onPlaySavedGame: (String) -> Unit = {}
+    onPlaySavedGame: (String) -> Unit = {},
+    onCreateGame: () -> Unit = {},
+    onEditSavedGame: (String) -> Unit = {}
 ) {
     val pagerState = rememberPagerState(pageCount = { 2 })
     val coroutineScope = rememberCoroutineScope()
@@ -40,7 +43,7 @@ fun Home(
     val gameStore = remember(context) { GameStore(context.applicationContext) }
     var savedGames by remember { mutableStateOf(emptyList<SavedGame>()) }
 
-    LaunchedEffect(gameStore) {
+    LaunchedEffect(gameStore, gamesRefreshKey) {
         savedGames = withContext(Dispatchers.IO) { gameStore.loadGames() }
     }
 
@@ -66,14 +69,12 @@ fun Home(
                         savedGames = savedGames,
                         imageFile = gameStore::imageFile,
                         onGameClick = onPlayAnimals,
-                        onCreateGameClick = {
-                            // TODO: Open the game editor.
-                        },
+                        onCreateGameClick = onCreateGame,
                         onSavedGameClick = { game ->
                             onPlaySavedGame(game.id)
                         },
-                        onEditSavedGameClick = {
-                            // TODO: Open the game editor for this saved game.
+                        onEditSavedGameClick = { game ->
+                            onEditSavedGame(game.id)
                         }
                     )
 
