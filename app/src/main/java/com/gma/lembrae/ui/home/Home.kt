@@ -7,24 +7,42 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.gma.lembrae.R
+import com.gma.lembrae.data.games.GameStore
+import com.gma.lembrae.domain.game.SavedGame
 import com.gma.lembrae.ui.games.GamesScreen
 import com.gma.lembrae.ui.settings.SettingsScreen
 import com.gma.lembrae.ui.theme.AppTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun Home(
-    onPlayAnimals: () -> Unit = {}
+    onPlayAnimals: () -> Unit = {},
+    onPlaySavedGame: (String) -> Unit = {}
 ) {
     val pagerState = rememberPagerState(pageCount = { 2 })
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val gameStore = remember(context) { GameStore(context.applicationContext) }
+    var savedGames by remember { mutableStateOf(emptyList<SavedGame>()) }
+
+    LaunchedEffect(gameStore) {
+        savedGames = withContext(Dispatchers.IO) { gameStore.loadGames() }
+    }
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -45,9 +63,17 @@ fun Home(
             ) { page ->
                 when (page) {
                     0 -> GamesScreen(
+                        savedGames = savedGames,
+                        imageFile = gameStore::imageFile,
                         onGameClick = onPlayAnimals,
                         onCreateGameClick = {
                             // TODO: Open the game editor.
+                        },
+                        onSavedGameClick = { game ->
+                            onPlaySavedGame(game.id)
+                        },
+                        onEditSavedGameClick = {
+                            // TODO: Open the game editor for this saved game.
                         }
                     )
 

@@ -23,12 +23,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.gma.lembrae.ui.components.AdjustedGameImage
+import java.io.File
 
 @Composable
 fun GameListItem(
     name: String,
     pairs: Int,
     preview: String? = null,
+    previewImage: File? = null,
+    previewZoom: Float = 1f,
+    previewOffsetX: Float = 0f,
+    previewOffsetY: Float = 0f,
     showEditButton: Boolean = true,
     onClick: () -> Unit,
     onEditClick: () -> Unit,
@@ -53,7 +59,19 @@ fun GameListItem(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (preview != null) {
+                if (previewImage != null) {
+                    AdjustedGameImage(
+                        file = previewImage,
+                        zoom = previewZoom,
+                        offsetX = previewOffsetX,
+                        offsetY = previewOffsetY,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(42.dp)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                } else if (preview != null) {
                     Text(
                         text = preview,
                         style = MaterialTheme.typography.headlineMedium,

@@ -11,6 +11,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,19 +48,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gma.lembrae.R
+import com.gma.lembrae.ui.components.AdjustedGameImage
 import com.gma.lembrae.domain.game.MemoryCard
 import com.gma.lembrae.domain.game.MemoryGame
 import com.gma.lembrae.domain.game.TurnState
 import kotlinx.coroutines.delay
 
-private val animalContents = listOf("🐶", "🐱", "🦁", "🐸")
 private const val mismatchDelayMillis = 800L
 
 @Composable
 fun GameScreen(
+    title: String,
+    contents: List<GameCardContent>,
     onBack: () -> Unit
 ) {
-    var game by remember { mutableStateOf(newAnimalsGame()) }
+    val contentsById = remember(contents) { contents.associateBy { it.id } }
+    var game by remember(contents) {
+        mutableStateOf(MemoryGame.create(contents.map { it.id }))
+    }
 
     LaunchedEffect(game.turnState) {
         if (game.turnState == TurnState.EVALUATING) {
@@ -78,7 +84,7 @@ fun GameScreen(
 
         if (game.isComplete) {
             CongratulationsScreen(
-                onPlayAgain = { game = newAnimalsGame() },
+                onPlayAgain = { game = MemoryGame.create(contents.map { it.id }) },
                 onBack = onBack
             )
         } else {
@@ -101,7 +107,7 @@ fun GameScreen(
                         )
                     }
                     Text(
-                        text = "Animais",
+                        text = title,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.titleLarge,
@@ -116,13 +122,14 @@ fun GameScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .weight(1f),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
+                    contentPadding = PaddingValues(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(game.cards, key = { it.id }) { card ->
                         MemoryCardTile(
                             card = card,
+                            faceContent = requireNotNull(contentsById[card.content]),
                             onClick = { game = game.tapCard(card.id) }
                         )
                     }
@@ -135,6 +142,7 @@ fun GameScreen(
 @Composable
 private fun MemoryCardTile(
     card: MemoryCard,
+    faceContent: GameCardContent,
     onClick: () -> Unit
 ) {
     val rotation by animateFloatAsState(
@@ -177,12 +185,28 @@ private fun MemoryCardTile(
             contentAlignment = Alignment.Center
         ) {
             if (isShowingFront) {
-                Text(
-                    text = card.content,
-                    modifier = Modifier.graphicsLayer { rotationY = 180f },
-                    fontSize = 56.sp,
-                    textAlign = TextAlign.Center
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { rotationY = 180f },
+                    contentAlignment = Alignment.Center
+                ) {
+                    when (faceContent) {
+                        is GameCardContent.Emoji -> Text(
+                            text = faceContent.emoji,
+                            fontSize = 56.sp,
+                            textAlign = TextAlign.Center
+                        )
+
+                        is GameCardContent.Photo -> AdjustedGameImage(
+                            file = faceContent.file,
+                            zoom = faceContent.zoom,
+                            offsetX = faceContent.offsetX,
+                            offsetY = faceContent.offsetY,
+                            contentDescription = "Imagem do jogo"
+                        )
+                    }
+                }
             } else {
                 Text(
                     text = "✦",
@@ -252,5 +276,3 @@ private fun CongratulationsScreen(
         }
     }
 }
-
-private fun newAnimalsGame(): MemoryGame = MemoryGame.create(animalContents)
