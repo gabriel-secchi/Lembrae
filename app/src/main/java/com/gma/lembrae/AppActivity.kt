@@ -11,10 +11,29 @@ import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.gma.lembrae.audio.AppAudio
 import com.gma.lembrae.navigation.AppNavigation
 import com.gma.lembrae.ui.theme.AppTheme
 
 class AppActivity : ComponentActivity() {
+    private val audio by lazy { AppAudio.get(this) }
+
+    override fun onStart() {
+        super.onStart()
+        audio.startMusic()
+    }
+
+    override fun onStop() {
+        audio.pauseMusic()
+        audio.savePreferences()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) audio.release()
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

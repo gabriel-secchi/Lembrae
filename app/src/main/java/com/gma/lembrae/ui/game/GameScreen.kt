@@ -48,7 +48,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import com.gma.lembrae.R
+import com.gma.lembrae.audio.AppAudio
+import com.gma.lembrae.audio.SoundEffect
 import com.gma.lembrae.ui.components.AdjustedGameImage
 import com.gma.lembrae.domain.game.MemoryCard
 import com.gma.lembrae.domain.game.MemoryGame
@@ -56,6 +59,16 @@ import com.gma.lembrae.domain.game.TurnState
 import kotlinx.coroutines.delay
 
 private const val mismatchDelayMillis = 800L
+
+private fun playTapSounds(audio: AppAudio, before: MemoryGame, after: MemoryGame) {
+    audio.play(SoundEffect.FLIP)
+    when {
+        after.isComplete -> audio.play(SoundEffect.CONGRATULATIONS)
+        after.turnState == TurnState.EVALUATING -> audio.play(SoundEffect.MISMATCH)
+        after.cards.count { it.isMatched } > before.cards.count { it.isMatched } ->
+            audio.play(SoundEffect.MATCH)
+    }
+}
 
 @Composable
 fun GameScreen(
@@ -67,6 +80,8 @@ fun GameScreen(
     var game by remember(contents) {
         mutableStateOf(MemoryGame.create(contents.map { it.id }))
     }
+
+    val audio = AppAudio.get(LocalContext.current)
 
     LaunchedEffect(game.turnState) {
         if (game.turnState == TurnState.EVALUATING) {
@@ -132,7 +147,13 @@ fun GameScreen(
                         MemoryCardTile(
                             card = card,
                             faceContent = requireNotNull(contentsById[card.content]),
-                            onClick = { game = game.tapCard(card.id) }
+                            onClick = {
+                                val next = game.tapCard(card.id)
+                                if (next !== game) {
+                                    playTapSounds(audio, game, next)
+                                    game = next
+                                }
+                            }
                         )
                     }
                 }
