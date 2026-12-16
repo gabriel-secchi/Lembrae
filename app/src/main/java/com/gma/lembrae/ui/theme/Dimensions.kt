@@ -8,6 +8,8 @@ import androidx.compose.ui.unit.dp
 fun providerDimensions(): Dimensions = Dimensions()
 
 data class Dimensions(
+    val spacingNone: Dp = 0.dp,
+    val spacingNano: Dp = 2.dp,
     val spacingMicro: Dp = 4.dp,
     val spacingTiny: Dp = 8.dp,
     val spacingSmall: Dp = 16.dp,
@@ -16,6 +18,8 @@ data class Dimensions(
     val spacingSemiX: Dp = 40.dp,
     val spacingMedium: Dp = 38.dp,
 
+    val sizeNone: Dp = 0.dp,
+    val sizeNano: Dp = 2.dp,
     val sizeMicro: Dp = 4.dp,
     val sizeTiny: Dp = 8.dp,
     val sizeSmall: Dp = 16.dp,

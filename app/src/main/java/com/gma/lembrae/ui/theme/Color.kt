@@ -4,7 +4,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-val SelectedYellow = Color(0xFFFDC62F)
+val SelectedYellow = Color(0xFFFFDD26)
 
 val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF6A35D3),
