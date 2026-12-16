@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,15 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.gma.lembrae.ui.components.dashedBorder
+import com.gma.lembrae.ui.theme.LocalDimensions
 
 @Composable
 fun AddGameCard(
@@ -38,7 +35,7 @@ fun AddGameCard(
 ) {
     val purple = MaterialTheme.colorScheme.primary
     val cardColor = MaterialTheme.colorScheme.onPrimary
-    val darkPurple = Color(0xFF3B1A8C)
+    val paddingCard = LocalDimensions.current.spacingTiny
 
     Box(
         modifier = modifier
@@ -47,7 +44,10 @@ fun AddGameCard(
             .clip(RoundedCornerShape(20.dp))
             .background(cardColor)
             .clickable(onClick = onClick)
-            .dashedCardBorder(purple),
+            .padding(paddingCard)
+            .dashedBorder(
+                color = purple,
+            ),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -74,22 +74,8 @@ fun AddGameCard(
                 text = "Novo jogo",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = darkPurple
+                color = purple
             )
         }
     }
-}
-
-private fun Modifier.dashedCardBorder(color: Color): Modifier = drawBehind {
-    val stroke = 3.dp.toPx()
-    drawRoundRect(
-        color = color,
-        topLeft = Offset(stroke / 2, stroke / 2),
-        size = Size(size.width - stroke, size.height - stroke),
-        cornerRadius = CornerRadius(20.dp.toPx()),
-        style = Stroke(
-            width = stroke,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))
-        )
-    )
 }

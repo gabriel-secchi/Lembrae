@@ -65,7 +65,7 @@ fun HomeHeader(
             )
             .padding(dimensions.spacingTiny)
             .dashedBorder(
-                color = Color(0xFFC58AF5),
+                color = colors.secondary,
                 top = false
             )
     ) {

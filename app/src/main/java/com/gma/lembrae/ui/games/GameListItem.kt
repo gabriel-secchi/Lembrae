@@ -57,7 +57,7 @@ fun GameListItem(
             .fillMaxWidth()
             .aspectRatio(0.8f),
         shape = shape,
-        border = BorderStroke(3.dp, borderColor),
+        border = BorderStroke(2.dp, borderColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
