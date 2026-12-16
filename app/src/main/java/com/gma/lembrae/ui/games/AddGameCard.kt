@@ -33,8 +33,7 @@ fun AddGameCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val purple = MaterialTheme.colorScheme.primary
-    val cardColor = MaterialTheme.colorScheme.onPrimary
+    val colors = MaterialTheme.colorScheme
     val paddingCard = LocalDimensions.current.spacingTiny
 
     Box(
@@ -42,11 +41,11 @@ fun AddGameCard(
             .fillMaxWidth()
             .aspectRatio(0.8f)
             .clip(RoundedCornerShape(20.dp))
-            .background(cardColor)
+            .background(colors.onPrimary)
             .clickable(onClick = onClick)
             .padding(paddingCard)
             .dashedBorder(
-                color = purple,
+                color = colors.secondary,
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -57,7 +56,7 @@ fun AddGameCard(
             Box(
                 modifier = Modifier
                     .size(56.dp)
-                    .background(purple, CircleShape),
+                    .background(colors.primary, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -74,7 +73,7 @@ fun AddGameCard(
                 text = "Novo jogo",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = purple
+                color = colors.primary
             )
         }
     }
