@@ -88,7 +88,8 @@ fun Home(
                     coroutineScope.launch {
                         pagerState.animateScrollToPage(page)
                     }
-                }
+                },
+                modifier = Modifier.align(Alignment.CenterHorizontally)
             )
         }
     }

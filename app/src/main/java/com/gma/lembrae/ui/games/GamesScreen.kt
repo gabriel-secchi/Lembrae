@@ -55,10 +55,6 @@ fun GamesScreen(
                 )
             }
 
-            item {
-                AddGameCard(onClick = onCreateGameClick)
-            }
-
             items(savedGames, key = { it.id }) { savedGame ->
                 val previewImage = savedGame.images.first()
                 GameListItem(
@@ -71,6 +67,10 @@ fun GamesScreen(
                     onClick = { onSavedGameClick(savedGame) },
                     onEditClick = { onEditSavedGameClick(savedGame) }
                 )
+            }
+
+            item {
+                AddGameCard(onClick = onCreateGameClick)
             }
         }
     }
