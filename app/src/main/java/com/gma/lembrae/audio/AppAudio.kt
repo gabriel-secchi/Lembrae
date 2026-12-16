@@ -25,6 +25,7 @@ class AppAudio private constructor(context: Context) {
         private set
 
     private var musicPlayer: MediaPlayer? = null
+    private var nextMusicPlayer: MediaPlayer? = null
     private var soundPool: SoundPool? = null
     private val soundIds = mutableMapOf<SoundEffect, Int>()
     private val loadedSounds = mutableSetOf<Int>()
@@ -32,6 +33,7 @@ class AppAudio private constructor(context: Context) {
     fun updateMusicVolume(volume: Float) {
         musicVolume = volume.coerceIn(0f, 1f)
         musicPlayer?.setVolume(musicVolume, musicVolume)
+        nextMusicPlayer?.setVolume(musicVolume, musicVolume)
     }
 
     fun updateEffectsVolume(volume: Float) {
@@ -46,7 +48,10 @@ class AppAudio private constructor(context: Context) {
     }
 
     fun startMusic() {
-        val player = musicPlayer ?: createMusicPlayer().also { musicPlayer = it }
+        val player = musicPlayer ?: createMusicPlayer().also {
+            musicPlayer = it
+            nextMusicPlayer = createMusicPlayer().also { next -> it.setNextMediaPlayer(next) }
+        }
         player.setVolume(musicVolume, musicVolume)
         if (!player.isPlaying) player.start()
         if (soundPool == null) soundPool = createSoundPool()
@@ -59,6 +64,8 @@ class AppAudio private constructor(context: Context) {
     fun release() {
         musicPlayer?.release()
         musicPlayer = null
+        nextMusicPlayer?.release()
+        nextMusicPlayer = null
         soundPool?.release()
         soundPool = null
         soundIds.clear()
@@ -75,9 +82,18 @@ class AppAudio private constructor(context: Context) {
 
     private fun createMusicPlayer(): MediaPlayer =
         MediaPlayer.create(appContext, R.raw.musica_fundo).apply {
-            isLooping = true
             setVolume(musicVolume, musicVolume)
+            setOnCompletionListener { finished -> advanceMusic(finished) }
         }
+
+    // Dois players encadeados: o próximo já está preparado e entra sem intervalo
+    private fun advanceMusic(finished: MediaPlayer) {
+        if (finished !== musicPlayer) return
+        val playing = nextMusicPlayer ?: return
+        finished.release()
+        musicPlayer = playing
+        nextMusicPlayer = createMusicPlayer().also { playing.setNextMediaPlayer(it) }
+    }
 
     private fun createSoundPool(): SoundPool {
         val pool = SoundPool.Builder()
