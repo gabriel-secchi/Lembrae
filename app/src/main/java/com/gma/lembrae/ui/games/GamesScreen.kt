@@ -3,6 +3,7 @@ package com.gma.lembrae.ui.games
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -11,9 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.gma.lembrae.R
 import com.gma.lembrae.ui.theme.AppTheme
 import com.gma.lembrae.ui.theme.LocalDimensions
-import com.gma.lembrae.ui.utils.getGridColumnsSize
 import com.gma.lembrae.domain.game.SavedGame
 import java.io.File
 
@@ -28,17 +29,13 @@ fun GamesScreen(
     onSavedGameClick: (SavedGame) -> Unit = {},
     onEditSavedGameClick: (SavedGame) -> Unit = {}
 ) {
-    val dimensions = LocalDimensions.current
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(
-                horizontal = dimensions.spacingSmall,
-                vertical = dimensions.spacingStandard
-            )
+            .padding(horizontal = 16.dp)
     ) {
         LazyVerticalGrid(
-            columns = getGridColumnsSize(),
+            columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -48,7 +45,7 @@ fun GamesScreen(
                 GameListItem(
                     name = "Animais",
                     pairs = 4,
-                    preview = "🐶 🐱 🦁 🐸",
+                    coverRes = R.drawable.capa_animais,
                     showEditButton = false,
                     onClick = onGameClick,
                     onEditClick = {}

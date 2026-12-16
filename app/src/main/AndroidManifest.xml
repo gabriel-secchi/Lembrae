@@ -14,6 +14,7 @@
         <activity
             android:name=".AppActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.Lembraê"
             android:windowSoftInputMode="adjustResize"
             tools:ignore="DiscouragedApi">

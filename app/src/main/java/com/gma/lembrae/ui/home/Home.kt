@@ -60,6 +60,8 @@ fun Home(
         Column(modifier = Modifier.fillMaxSize()) {
             HomeHeader(modifier = Modifier.align(Alignment.CenterHorizontally))
 
+            ScreenTitle(page = pagerState.currentPage)
+
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f)

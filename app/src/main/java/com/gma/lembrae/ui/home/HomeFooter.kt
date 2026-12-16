@@ -2,20 +2,23 @@ package com.gma.lembrae.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+
+import com.gma.lembrae.ui.theme.SelectedYellow
 
 @Composable
 fun HomeFooter(
@@ -24,42 +27,37 @@ fun HomeFooter(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val itemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = SelectedYellow,
+        selectedTextColor = SelectedYellow,
+        unselectedIconColor = Color.White,
+        unselectedTextColor = Color.White,
+        indicatorColor = Color.Transparent
+    )
 
     NavigationBar(
         modifier = modifier
-            .fillMaxWidth(0.9f)
-            .height(80.dp)
+            .fillMaxWidth()
             .background(
                 color = colors.primary,
-                shape = RoundedCornerShape(
-                    topStart = 24.dp,
-                    topEnd = 24.dp
-                )
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
             ),
         containerColor = Color.Transparent,
-        contentColor = colors.onPrimary
+        contentColor = Color.White
     ) {
         NavigationBarItem(
             selected = selectedPage == 0,
             onClick = { onPageSelected(0) },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Home,
-                    contentDescription = "Home"
-                )
-            },
-            label = { Text("Home") }
+            colors = itemColors,
+            icon = { Icon(Icons.Default.SportsEsports, contentDescription = null) },
+            label = { Text("Meus jogos", fontWeight = FontWeight.Bold) }
         )
         NavigationBarItem(
             selected = selectedPage == 1,
             onClick = { onPageSelected(1) },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = "Configurações"
-                )
-            },
-            label = { Text("Configurações") }
+            colors = itemColors,
+            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+            label = { Text("Configurações", fontWeight = FontWeight.Bold) }
         )
     }
 }
